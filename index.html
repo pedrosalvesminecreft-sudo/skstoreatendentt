@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Painel Loja - Sistema Interno</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #121212;
+    color: white;
+    margin: 0;
+}
+
+header {
+    background: #1f1f1f;
+    padding: 15px;
+    text-align: center;
+    font-size: 22px;
+    color: #00ff88;
+}
+
+.container {
+    padding: 20px;
+}
+
+.box {
+    background: #1e1e1e;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+}
+
+input, button {
+    padding: 8px;
+    margin-top: 5px;
+    width: 100%;
+    border: none;
+    border-radius: 5px;
+}
+
+button {
+    background: #00ff88;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 8px;
+    border-bottom: 1px solid #333;
+    text-align: left;
+}
+
+.login-screen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="login" class="login-screen">
+    <div class="box" style="width:300px;">
+        <h2>Login Atendente</h2>
+        <input type="text" id="usuario" placeholder="Seu nome">
+        <button onclick="entrar()">Entrar</button>
+    </div>
+</div>
+
+<div id="painel" class="hidden">
+<header>Painel Interno da Loja</header>
+
+<div class="container">
+
+<div class="box">
+<h2>🕒 Controle de Ponto</h2>
+<button onclick="marcarEntrada()">Marcar Entrada</button>
+<button onclick="marcarSaida()">Marcar Saída</button>
+<p id="registroPonto"></p>
+</div>
+
+<div class="box">
+<h2>💰 Registrar Venda</h2>
+<input type="text" id="cliente" placeholder="Nome do cliente">
+<input type="number" id="valor" placeholder="Valor da venda">
+<input type="file" id="comprovante">
+<button onclick="registrarVenda()">Registrar Venda</button>
+</div>
+
+<div class="box">
+<h2>📊 Histórico de Vendas</h2>
+<table>
+<thead>
+<tr>
+<th>Atendente</th>
+<th>Cliente</th>
+<th>Valor</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody id="tabelaVendas"></tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<script>
+let atendente = "";
+
+function entrar() {
+    let nome = document.getElementById("usuario").value;
+    if(nome === "") {
+        alert("Digite seu nome!");
+        return;
+    }
+
+    atendente = nome;
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("painel").classList.remove("hidden");
+
+    carregarVendas();
+}
+
+function marcarEntrada() {
+    let agora = new Date();
+    document.getElementById("registroPonto").innerText =
+        "Entrada marcada às " + agora.toLocaleString();
+}
+
+function marcarSaida() {
+    let agora = new Date();
+    document.getElementById("registroPonto").innerText =
+        "Saída marcada às " + agora.toLocaleString();
+}
+
+function registrarVenda() {
+    let cliente = document.getElementById("cliente").value;
+    let valor = document.getElementById("valor").value;
+
+    if(cliente === "" || valor === "") {
+        alert("Preencha todos os campos!");
+        return;
+    }
+
+    let venda = {
+        atendente: atendente,
+        cliente: cliente,
+        valor: valor,
+        data: new Date().toLocaleString()
+    };
+
+    let vendas = JSON.parse(localStorage.getItem("vendas")) || [];
+    vendas.push(venda);
+    localStorage.setItem("vendas", JSON.stringify(vendas));
+
+    carregarVendas();
+
+    document.getElementById("cliente").value = "";
+    document.getElementById("valor").value = "";
+
+    alert("Venda registrada com sucesso!");
+}
+
+function carregarVendas() {
+    let tabela = document.getElementById("tabelaVendas");
+    tabela.innerHTML = "";
+
+    let vendas = JSON.parse(localStorage.getItem("vendas")) || [];
+
+    vendas.forEach(v => {
+        tabela.innerHTML += `
+            <tr>
+                <td>${v.atendente}</td>
+                <td>${v.cliente}</td>
+                <td>R$ ${v.valor}</td>
+                <td>${v.data}</td>
+            </tr>
+        `;
+    });
+}
+</script>
+
+</body>
+</html>
